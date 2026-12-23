@@ -64,6 +64,11 @@
             <groupId>org.jenkins-ci.plugins</groupId>
             <artifactId>docker-java-api</artifactId>
         </dependency>
+        <!-- Apache HttpClient 5 API used by the docker-java transport (managed by the BOM) -->
+        <dependency>
+            <groupId>io.jenkins.plugins</groupId>
+            <artifactId>apache-httpcomponents-client-5-api</artifactId>
+        </dependency>
 
         <!-- BouncyCastle for TLS certificate handling -->
         <dependency>

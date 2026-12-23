@@ -8,8 +8,8 @@ import com.github.dockerjava.core.DockerClientConfig;
 import com.github.dockerjava.core.DockerClientImpl;
 import com.github.dockerjava.core.SSLConfig;
 import com.github.dockerjava.core.command.LogContainerResultCallback;
-import com.github.dockerjava.httpclient5.ApacheDockerHttpClient;
 import com.github.dockerjava.transport.DockerHttpClient;
+import io.jenkins.plugins.swarmcloud.api.transport.ApacheDockerHttpClientCompat;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 import io.jenkins.plugins.swarmcloud.ServiceLabels;
@@ -94,7 +94,7 @@ public class DockerSwarmClient implements Closeable {
 
         DockerClientConfig config = configBuilder.build();
 
-        ApacheDockerHttpClient.Builder httpClientBuilder = new ApacheDockerHttpClient.Builder()
+        ApacheDockerHttpClientCompat.Builder httpClientBuilder = new ApacheDockerHttpClientCompat.Builder()
                 .dockerHost(config.getDockerHost())
                 .maxConnections(100)
                 .connectionTimeout(Duration.ofSeconds(30))

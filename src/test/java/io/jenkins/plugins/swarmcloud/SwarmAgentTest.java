@@ -2,6 +2,7 @@ package io.jenkins.plugins.swarmcloud;
 
 import hudson.model.Descriptor;
 import hudson.model.Node;
+import hudson.model.Slave;
 import hudson.slaves.ComputerLauncher;
 import hudson.slaves.RetentionStrategy;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,6 +15,12 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.logging.Handler;
+import java.util.logging.Level;
+import java.util.logging.LogRecord;
+import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -69,6 +76,41 @@ class SwarmAgentTest {
         assertEquals(2, agent.getNumExecutors());
         assertEquals("test-label", agent.getLabelString());
         assertEquals(Node.Mode.NORMAL, agent.getMode());
+    }
+
+    @Test
+    void testConstructionDoesNotLogReadResolveWarning() throws Exception {
+        Logger slaveLogger = Logger.getLogger(Slave.class.getName());
+        List<String> warnings = new ArrayList<>();
+        Handler handler = new Handler() {
+            @Override
+            public void publish(LogRecord record) {
+                if (record.getLevel().intValue() >= Level.WARNING.intValue()
+                        && record.getMessage() != null) {
+                    warnings.add(record.getMessage());
+                }
+            }
+
+            @Override
+            public void flush() {
+            }
+
+            @Override
+            public void close() {
+            }
+        };
+        Level previousLevel = slaveLogger.getLevel();
+        slaveLogger.setLevel(Level.ALL);
+        slaveLogger.addHandler(handler);
+        try {
+            new SwarmAgent("warn-agent", template, "test-cloud", "service-warn");
+        } finally {
+            slaveLogger.removeHandler(handler);
+            slaveLogger.setLevel(previousLevel);
+        }
+
+        assertTrue(warnings.stream().noneMatch(msg -> msg.contains("readResolve")),
+                "SwarmAgent construction must not trigger core's readResolve warning, got: " + warnings);
     }
 
     @Test
