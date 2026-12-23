@@ -57,13 +57,13 @@ public class SwarmAgent extends AbstractCloudSlave {
                       @NonNull String cloudName,
                       @NonNull String serviceId,
                       int idleMinutes) throws Descriptor.FormException, IOException {
+        // Use the three-argument AbstractCloudSlave constructor and the setters below. The
+        // deprecated nine-argument Slave constructor calls _setLabelString() before labelAtomSet
+        // is initialised, which makes Jenkins core log a bogus "overrides readResolve() without
+        // calling super implementation" warning on every provisioning (issue #45).
         super(
                 name,
-                "Swarm Agent " + name,
                 template.getRemoteFs(),
-                template.getNumExecutors(),
-                template.getMode(),
-                template.getLabelString(),
                 new SwarmComputerLauncher(
                         cloudName,
                         template.getImage(),
@@ -71,12 +71,18 @@ public class SwarmAgent extends AbstractCloudSlave {
                         null, // tunnel
                         template.getRemoteFs(),
                         template.getConnectionTimeoutSeconds()
-                ),
+                )
+        );
+        setNodeDescription("Swarm Agent " + name);
+        setNumExecutors(template.getNumExecutors());
+        setMode(template.getMode());
+        setLabelString(template.getLabelString());
+        setRetentionStrategy(
                 template.isOneShot()
                         ? new SwarmOnceRetentionStrategy(idleMinutes > 0 ? idleMinutes : DEFAULT_IDLE_MINUTES)
-                        : new SwarmRetentionStrategy(idleMinutes > 0 ? idleMinutes : DEFAULT_IDLE_MINUTES),
-                java.util.Collections.emptyList()
+                        : new SwarmRetentionStrategy(idleMinutes > 0 ? idleMinutes : DEFAULT_IDLE_MINUTES)
         );
+        setNodeProperties(java.util.Collections.emptyList());
         this.cloudName = cloudName;
         this.serviceId = serviceId;
         this.templateName = template.getName();
